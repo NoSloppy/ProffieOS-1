@@ -134,7 +134,7 @@ Turn OFF blade            - Short Click POW1 -or- Twist if using BC_TWIST_OFF.
 Turn OFF bypass postoff   - Turn OFF (while pointing UP).
 
 -------- When blade is ON -------
-Play/Stop Track           - Hold POW1.
+Force Effect              - Hold POW1.
 Next Preset Fast          - Hold POW1 and Twist (NOT pointing UP or DOWN).
 Previous Preset Fast      - Hold POW1 and Twist (while pointing DOWN).
 First Preset Fast         - Hold POW1 and Twist (while pointing UP).
@@ -190,6 +190,7 @@ Turn OFF bypass postoff   - Turn OFF (while pointing UP).
 
 --------- When blade is ON ---------
 1 click POW1            - turn main blade OFF
+hold POW1               - force
 hold POW1 then twist    - first preset fast
                           next preset fast
                           previous preset fast (pointing down)
@@ -249,6 +250,7 @@ Turn OFF blade            - Short Click POW2 -or- Twist if using BC_TWIST_OFF.
 Turn OFF bypass postoff   - Turn OFF (while pointing UP for the second blade).
 
 -------- When blade is ON -------
+Force Effect              - Hold POW2.
 Blaster Deflection        - Click or Double Click AUX2.
 Spam Blaster Blocks       - 4x Click and Hold POW2 (while pointing DOWN for the second blade).
 Toggle Battle Mode        - Double Click and Hold POW2, release after a second
@@ -278,17 +280,18 @@ Turn OFF bypass postoff   - Turn OFF (while pointing UP for the second blade).
 --------- When blade is OFF ---------
 1 click POW2              - turn second blade ON
 1 click POW2 long         - preset actions only if global controls are enabled
-1 click POW2 held         - scroll presets only if global controls are enabled
+1 click POW2 held         - play / stop track only if global controls are enabled
 2 clicks POW2             - turn second blade ON muted
 3 clicks POW2             - quote only if global controls are enabled
-4 clicks POW2 long        - none
-4 clicks POW2 held        - none
+4 clicks POW2             - scroll presets only if global controls are enabled
+4 clicks POW2 held        - next blade array only if global controls are enabled
 hold POW2 then twist      - turn second blade ON muted
 hold POW2 then clash       - enter lockup / drag
 hold POW2 then click AUX2 - lightning block
 
 --------- When blade is ON ---------
 1 click POW2              - turn second blade OFF
+1 click POW2 held         - force
 hold POW2 then twist      - first preset fast / next preset fast /
                             previous preset fast (pointing down)
 hold POW2 then clash      - lockup
@@ -426,7 +429,10 @@ struct BC4ScrollPresetsMode : public SPEC::SteppedMode {
   bool mode_Event2(enum BUTTON button, EVENT event, uint32_t modifiers) override {
     switch (EVENTID(button, event, 0)) {
       case EVENTID(BUTTON_POWER, EVENT_FIRST_SAVED_CLICK_SHORT, 0):
-        SaberBase::TurnOn();
+#ifdef BC4_GLOBAL_FROM_BOTH_GROUPS
+      case EVENTID(BC4_POW2_BUTTON, EVENT_FIRST_SAVED_CLICK_SHORT, 0):
+#endif
+       SaberBase::TurnOn();
         exit();
         return true;
       case EVENTID(BUTTON_POWER, EVENT_FIRST_HELD_MEDIUM, 0):
@@ -1170,17 +1176,15 @@ public:
         StartMutedIgnition(blade);
         return true;
 
-      // case EVENTID(BUTTON_POWER, EVENT_FIRST_CLICK_LONG, MODE_OFF):
-      // case EVENTID(BUTTON_POWER, EVENT_FIRST_CLICK_LONG, MODE_ON):
-      //   if (global) DoTrackStartOrStop();
-      //   return true;
-
       case EVENTID(BUTTON_POWER, EVENT_FIRST_CLICK_LONG, MODE_OFF):
+      case EVENTID(BUTTON_POWER, EVENT_FIRST_CLICK_LONG, MODE_ON):
+        if (BladeIsOn(blade)) return false;
         if (global) DoChangePreset(false);
         return true;
 
-      case EVENTID(BUTTON_POWER, EVENT_FIRST_CLICK_LONG, MODE_ON):
-// make this do force
+      case EVENTID(BUTTON_POWER, EVENT_FIRST_HELD_MEDIUM, MODE_ON):
+        if (!BladeIsOn(blade)) return false;
+        DoForce(BladeSetFor(blade));
         return true;
 
       case EVENTID(BUTTON_POWER, EVENT_FOURTH_SAVED_CLICK_SHORT, MODE_OFF):
