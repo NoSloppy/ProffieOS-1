@@ -436,6 +436,9 @@ struct BC4ScrollPresetsMode : public SPEC::SteppedMode {
         exit();
         return true;
       case EVENTID(BUTTON_POWER, EVENT_FIRST_HELD_MEDIUM, 0):
+#ifdef BC4_GLOBAL_FROM_BOTH_GROUPS
+case EVENTID(BC4_POW2_BUTTON, EVENT_FIRST_HELD_MEDIUM, 0):
+#endif
         exit();
         return true;
     }
@@ -529,6 +532,10 @@ struct BC4VolumeMode : public SPEC::SteppedMode {
     SPEC::SteppedMode::exit();
   }
   bool mode_Event2(enum BUTTON button, EVENT event, uint32_t modifiers) override {
+#ifdef BC4_GLOBAL_FROM_BOTH_GROUPS
+    if (button == BC4_POW2_BUTTON) button = BUTTON_POWER;
+    else if (button == BC4_AUX2_BUTTON) button = BUTTON_AUX;
+#endif
     switch (EVENTID(button, event, 0)) {
       case EVENTID(BUTTON_POWER, EVENT_FIRST_HELD_MEDIUM, 0):
         QuickMaxVolume();
