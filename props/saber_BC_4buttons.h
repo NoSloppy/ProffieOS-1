@@ -1,7 +1,7 @@
 /*
 11-13 BC fix 
     - both blades off
-    - move off to 1st savved clock, move blaster block to aux
+    - move off to 1st saved click, move blaster block to aux
 saber_BC_4buttons.h
   http://fredrik.hubbe.net/lightsaber/proffieos.html
   Copyright (c) 2016-2019 Fredrik Hubinette
@@ -98,14 +98,14 @@ from POW2/AUX2.
 Turn Blade ON             - Short Click POW1, or use a Gesture Ignition.
 Turn ON without Preon     - Short Click POW1 (while pointing UP), or use a Gesture Ignition.
 Turn Blade ON Muted       - Hold POW1 then Twist, or Double Click POW1.
-Scroll Presets            - Hold POW1. Rotate hilt to cycle through presets.
+Scroll Presets            - 4x Click POW1. Rotate hilt to cycle through presets.
                             Right = Next, Left = Previous.
                             Click POW1 to ignite with chosen preset, or click
                             and hold POW1 again to exit.
 Next Preset               - Long Click then release POW1 (NOT pointing UP or DOWN).
 Prev Preset               - Long Click then release POW1 (while pointing DOWN).
 Jump to First Preset      - Long Click then release POW1 (while pointing UP).
-Play/Stop Track           - 4x Click POW1.
+Play/Stop Track           - Hold POW1.
 BC Volume Menu:
         Enter Menu        - Hold POW1 and Clash.
         Volume UP         - Rotate Right.
@@ -134,7 +134,7 @@ Turn OFF blade            - Short Click POW1 -or- Twist if using BC_TWIST_OFF.
 Turn OFF bypass postoff   - Turn OFF (while pointing UP).
 
 -------- When blade is ON -------
-Play/Stop Track           - 4x Click POW1.
+Play/Stop Track           - Hold POW1.
 Next Preset Fast          - Hold POW1 and Twist (NOT pointing UP or DOWN).
 Previous Preset Fast      - Hold POW1 and Twist (while pointing DOWN).
 First Preset Fast         - Hold POW1 and Twist (while pointing UP).
@@ -172,7 +172,7 @@ Turn OFF bypass postoff   - Turn OFF (while pointing UP).
 1 click POW1 long        - next preset
                            previous preset (pointing down)
                            first preset (pointing up)
-1 click POW1 held        - scroll presets
+1 click POW1 held        - play / stop track
       then twist         - turn main blade ON muted
       then clash         - enter BC volume menu
       then rotate left   - user effect 5
@@ -184,7 +184,7 @@ Turn OFF bypass postoff   - Turn OFF (while pointing UP).
 3 clicks long            - on-demand battery level
 3 clicks held            - spoken battery level in percentage
                            spoken battery level in volts (pointing down)
-4 clicks POW1            - play / stop track
+4 clicks POW1            - scroll presets
 4 clicks long            - manually trigger blade ID scan
 4 clicks held            - manually switch to next blade array
 
@@ -1170,13 +1170,26 @@ public:
         StartMutedIgnition(blade);
         return true;
 
+      // case EVENTID(BUTTON_POWER, EVENT_FIRST_CLICK_LONG, MODE_OFF):
+      // case EVENTID(BUTTON_POWER, EVENT_FIRST_CLICK_LONG, MODE_ON):
+      //   if (global) DoTrackStartOrStop();
+      //   return true;
+
       case EVENTID(BUTTON_POWER, EVENT_FIRST_CLICK_LONG, MODE_OFF):
+        if (global) DoChangePreset(false);
+        return true;
+
       case EVENTID(BUTTON_POWER, EVENT_FIRST_CLICK_LONG, MODE_ON):
-        if (global) DoTrackStartOrStop();
+// make this do force
+        return true;
+
+      case EVENTID(BUTTON_POWER, EVENT_FOURTH_SAVED_CLICK_SHORT, MODE_OFF):
+      case EVENTID(BUTTON_POWER, EVENT_FOURTH_SAVED_CLICK_SHORT, MODE_ON):
+        if (global) EnterScrollPresets();
         return true;
 
       case EVENTID(BUTTON_POWER, EVENT_FIRST_HELD_LONG, MODE_OFF):
-        if (global) EnterScrollPresets();
+        if (global) DoTrackStartOrStop();
         return true;
 
       case EVENTID(BUTTON_POWER, EVENT_SECOND_HELD_MEDIUM, MODE_OFF):
