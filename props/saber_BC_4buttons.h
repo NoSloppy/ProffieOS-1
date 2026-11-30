@@ -1209,6 +1209,7 @@ public:
       case EVENTID(BUTTON_POWER, EVENT_FOURTH_HELD_MEDIUM, MODE_OFF):
         if (global) NextBladeArray();
         return true;
+
       case EVENTID(BUTTON_POWER, EVENT_FOURTH_CLICK_LONG, MODE_OFF):
         if (global) TriggerBladeID();
         return true;
@@ -1222,12 +1223,14 @@ public:
       case EVENTID(BUTTON_POWER, EVENT_THIRD_HELD_MEDIUM, MODE_ON):
         if (global) ToggleColorChangeMode();
         return true;
+
       case EVENTID(BUTTON_POWER, EVENT_THIRD_CLICK_LONG, MODE_ON):
         if (global && !state_[blade].spam_blast) {
           SaberBase::SetVariation(0);
           sound_library_v2.SayResetToDefaultColor();
         }
         return true;
+
       case EVENTID(BUTTON_POWER, EVENT_THIRD_SAVED_CLICK_SHORT, MODE_ON):
       case EVENTID(BUTTON_POWER, EVENT_THIRD_SAVED_CLICK_SHORT, MODE_OFF):
         if (global) {
@@ -1240,17 +1243,20 @@ public:
       case EVENTID(BUTTON_AUX, EVENT_FIRST_CLICK_LONG, MODE_OFF):
         if (global) DoChangePreset(false);
         return true;
+
       case EVENTID(BUTTON_AUX, EVENT_FIRST_SAVED_CLICK_SHORT, MODE_ON):
       case EVENTID(BUTTON_AUX, EVENT_SECOND_SAVED_CLICK_SHORT, MODE_ON):
         DoBlasterBlock(BladeSetFor(blade));
         return true;
 
-      case EVENTID(BUTTON_POWER, EVENT_CLICK_SHORT, MODE_OFF | BUTTON_AUX):
+      case EVENTID(BUTTON_POWER, EVENT_THIRD_HELD_MEDIUM, MODE_OFF):
         if (global) DoSpokenBatteryLevel();
         return true;
-      case EVENTID(BUTTON_POWER, EVENT_FIRST_CLICK_LONG, MODE_OFF | BUTTON_AUX):
+
+      case EVENTID(BUTTON_POWER, EVENT_THIRD_CLICK_LONG, MODE_OFF):
         if (global) OnDemandBatteryLevel();
         return true;
+
       case EVENTID(BUTTON_AUX, EVENT_CLICK_SHORT, MODE_OFF | BUTTON_POWER):
       case EVENTID(BUTTON_NONE, EVENT_CLASH, MODE_OFF | BUTTON_POWER):
         if (global) EnterVolumeMenu();
@@ -1259,9 +1265,11 @@ public:
       case EVENTID(BUTTON_POWER, EVENT_TWIST, MODE_OFF):
         StartMutedIgnition(blade);
         return true;
+
       case EVENTID(BUTTON_NONE, EVENT_TWIST, MODE_OFF | BUTTON_POWER):
         StartMutedIgnition(blade);
         return true;
+
       case EVENTID(BUTTON_NONE, EVENT_TWIST, MODE_ON | BUTTON_POWER):
         if (global) DoChangePreset(true);
         return true;
@@ -1279,6 +1287,7 @@ public:
         else if (isPointingUp(blade))
           SaberBase::DoEffect(EFFECT_POWERSAVE, EffectLocation(0, BladeSetFor(blade)));
         return true;
+
       case EVENTID(BUTTON_NONE, EVENT_TWIST, MODE_ON | BUTTON_AUX):
         if (BladeIsOn(blade) && isPointingUp(blade))
           SaberBase::DoEffect(EFFECT_POWERSAVE, EffectLocation(0, BladeSetFor(blade)));
